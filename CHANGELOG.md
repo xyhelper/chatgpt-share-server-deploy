@@ -6,6 +6,38 @@
 日期为发布日，与本仓库 `deploy` 分支及镜像的 `latest` 标签同步。升级方式见
 [README 的「升级」章节](./README.md#升级)。
 
+## [2026-12-09]
+
+### 修复
+
+- **无效的本地会话请求**：页面偶发请求只存在于浏览器端的会话（ID 以
+  `local-chatgpt:` 开头），服务端并不存在该会话，却会为其生成无效的占位
+  会话记录并额外请求上游。web-ui 现在直接返回 404，不再向
+  `chatgpt-share-server`/上游转发；普通会话不受影响。
+
+### 升级说明
+
+- 本次只涉及 web-ui 镜像，`chatgpt-share-server` 与数据库无需变动；
+  watchtower 会自动更新，也可手动执行
+  `docker compose pull chatgpt-web-ui && docker compose up -d chatgpt-web-ui`。
+- 无新增配置项、无数据库迁移；升级后刷新页面即可，无需清理历史数据。
+
+## [2026-12-08]
+
+### 修复
+
+- **大文件上传偶发失败**：上传较大文件时偶发失败，上游返回缺少
+  `x-ms-blob-type` 的错误。web-ui 上传转发已修复，大文件分块上传与提交
+  恢复正常。
+
+### 升级说明
+
+- 本次只涉及 web-ui 镜像，`chatgpt-share-server` 与数据库无需变动；
+  watchtower 会自动更新，也可手动执行
+  `docker compose pull chatgpt-web-ui && docker compose up -d chatgpt-web-ui`。
+- 无新增配置项、无数据库迁移；升级后刷新页面即可，升级过程中正在上传的
+  大文件建议等升级完成后再重试。
+
 ## [2026-11-18]
 
 ### 新增/变更
