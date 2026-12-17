@@ -155,14 +155,15 @@ docker compose up -d --force-recreate chatgpt-share-server
 
 ### 会话用量估算
 
-新版管理后台首页新增“会话用量”入口，按本地保存的会话历史估算工作会话的 token 和费用：
+新版管理后台首页新增“会话用量”入口，按本地保存的会话历史估算所有会话的 token 和费用：
 
-- 只统计工作 UI 产生的 `tpp` / `flora` 会话，普通聊天不计入
+- 统计所有会话（含普通聊天）；`auto` 和以 `instant` 结尾的模型免费，不计费用
+- 普通聊天模型名会映射到对应的 API 计价模型（如 `gpt-6-2` → `gpt-6.2-sol`、`gpt-6-pro` → `gpt-6-astra`）
 - 价格目录使用与 sub2api 相同的 LiteLLM 镜像；默认从
   `Wei-Shaw/model-price-repo` 同步，远程不可用时使用镜像内置快照
 - 可通过 `CONVERSATION_USAGE_PRICING_URL` 覆盖价格 JSON 地址
 - 结果包含输入/输出 token、总 token 和估算 USD 费用
-- 系统每 10 分钟补算最近工作会话，也可在后台手动“重新计算全部”
+- 系统每 10 分钟补算最近会话，也可在后台手动“重新计算全部”
 - 这是本地历史估算，不包含系统提示词、工具 schema、图片、缓存命中和隐藏推理；
   不能当作上游官方账单
 
