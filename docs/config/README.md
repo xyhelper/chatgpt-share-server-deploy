@@ -33,6 +33,7 @@ Chatgpt-Share-Server 提供了丰富的配置选项，可以通过环境变量�
 | 键 | 默认值 | 说明 |
 | - | - | - |
 | `OAUTH_URL` | `http://127.0.0.1:<PORT>/auth/oauth` | OAuth 服务地址。不配置时回落到服务自身的演示接口，即由本地数据库校验用户 |
+| `OAUTH_AUTO_CREATE_USER` | `false` | 自定义 OAuth 登录成功后，如果本地 `chatgpt_user` 没有该 `userToken`，自动补建一行。开启后可为外部用户单独设置额度；不要与 `/auth/oauthfree` 同时开启 |
 | `SESSION_MAX_AGE` | `720` | 登录会话最长存活时间，单位小时，默认 720 小时（30 天），超时后要求重新登录 |
 | `PROHIBIT_MULTIPLE_LOGIN` | `false` | 禁止多端登录：为 `true` 时同一个 userToken 只能在一处保持登录 |
 | `ALLOW_DUPLICATE_USER_TOKEN` | `false` | 允许把同一个 userToken 重复加入账号池。默认 `false`，后台新增账号时会校验 userToken 唯一 |

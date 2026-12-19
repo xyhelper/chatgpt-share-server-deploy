@@ -6,6 +6,18 @@
 日期为发布日，与本仓库 `deploy` 分支及镜像的 `latest` 标签同步。升级方式见
 [README 的「升级」章节](./README.md#升级)。
 
+## [2026-12-19]
+
+### 新增
+
+- **自定义 OAuth 用户自动补建**：新增 `OAUTH_AUTO_CREATE_USER`（默认关闭）。开启后，自定义 OAuth 登录成功且本地 `chatgpt_user` 没有该用户时，会自动补建本地用户记录，管理后台可直接查看并为其单独设置额度、模型白名单等。不要与 `/auth/oauthfree`（任意合法 token 可登录）同时开启。
+
+### 升级说明
+
+- 本次只更新 `chatgpt-share-server` 镜像；web-ui 及其他服务无需更新。
+- 无数据库结构变更；不开启 `OAUTH_AUTO_CREATE_USER` 时行为与之前完全一致。
+- 需要在管理后台管理外部 OAuth 用户额度时，再按 [OAuth 配置文档](./docs/config/oauth.md) 开启该开关。
+
 ## [2026-12-17]
 
 ### 变更

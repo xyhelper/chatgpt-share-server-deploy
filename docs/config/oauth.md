@@ -40,7 +40,7 @@ carid: 车牌号
 | `expireTime` | 可选 | 用户 Token 的过期时间，写入会话，用于前端提示 |
 | `carid` | 可选 | 返回非空时会**覆盖**请求中的车牌号 |
 | `usertoken` | 可选 | 返回非空时会**覆盖**请求中的用户 Token |
-| `isPlus` | 可选 | 是否 Plus 用户，演示接口会返回，`Login` 流程不读取该字段 |
+| `isPlus` | 可选 | 是否 Plus 用户，演示接口会返回；`Token` 流程会写入 session，开启自动补建时也会写入本地用户记录 |
 
 > **提示**
 > `/auth/login`、`/auth/logintoken`、`/auth/login/token` 等接口都会把上面这份约定用于
@@ -49,3 +49,27 @@ carid: 车牌号
 
 仓库内自带的演示实现见 `auth/oauth.go` 的 `Oauth` 与 `OauthFree`，可以直接参照它对接
 自己的用户系统。
+
+## 自动补建本地用户（可选）
+
+默认关闭。自定义 OAuth 只负责登录校验时，用户通常不会出现在本地 `chatgpt_user` 表，
+管理后台也就无法为其单独设置额度或 `allowModel`。开启：
+
+```yaml
+OAUTH_AUTO_CREATE_USER: true
+```
+
+登录成功后，服务端用最终生效的 `usertoken` 查本地 `chatgpt_user`：
+
+- 已存在则不改动；
+- 不存在则补建一行：`allowModel=all`，额度字段留空（使用全局默认额度），
+  `remark` 标记为 `OAuth 自动创建`；
+- `expireTime` 优先取 OAuth 返回的 `expireTime`，未返回或无法解析时按
+  `SESSION_MAX_AGE` 计算；
+- `isPlus` 取 OAuth 返回的 `isPlus`。
+
+只补建、不覆盖已有用户；补建失败只记录告警，不影响登录。
+
+> **注意**
+> 如果 `OAUTH_URL` 指向内置 `/auth/oauthfree`（任意 6–50 位字母数字 token 都能登录），
+> 不要开启此开关，否则每个新 token 都会创建一条用户记录。
