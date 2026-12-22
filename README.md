@@ -164,6 +164,7 @@ docker compose up -d --force-recreate chatgpt-share-server
 - 可通过 `CONVERSATION_USAGE_PRICING_URL` 覆盖价格 JSON 地址
 - 结果包含输入/缓存输入/输出 token、总 token 和估算 USD 费用
 - 多轮历史上下文计入输入，并按缓存输入单价估算；本轮新增输入按普通输入单价估算
+- 历史上下文默认最多计入最近 128,000 tokens（`QUOTA_HISTORY_MAX_TOKENS`），并受模型 `max_input_tokens` 限制；超出时只保留最近的历史消息
 - 系统每 10 分钟补算最近会话，也可在后台手动“重新计算全部”
 - 这是本地历史估算，不包含系统提示词、工具 schema、图片和隐藏推理；历史按缓存命中是当前业务近似口径，不代表上游每轮一定命中缓存，也不能当作上游官方账单
 
