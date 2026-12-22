@@ -162,10 +162,10 @@ docker compose up -d --force-recreate chatgpt-share-server
 - 价格目录使用与 sub2api 相同的 LiteLLM 镜像；默认从
   `Wei-Shaw/model-price-repo` 同步，远程不可用时使用镜像内置快照
 - 可通过 `CONVERSATION_USAGE_PRICING_URL` 覆盖价格 JSON 地址
-- 结果包含输入/输出 token、总 token 和估算 USD 费用
+- 结果包含输入/缓存输入/输出 token、总 token 和估算 USD 费用
+- 多轮历史上下文计入输入，并按缓存输入单价估算；本轮新增输入按普通输入单价估算
 - 系统每 10 分钟补算最近会话，也可在后台手动“重新计算全部”
-- 这是本地历史估算，不包含系统提示词、工具 schema、图片、缓存命中和隐藏推理；
-  不能当作上游官方账单
+- 这是本地历史估算，不包含系统提示词、工具 schema、图片和隐藏推理；历史按缓存命中是当前业务近似口径，不代表上游每轮一定命中缓存，也不能当作上游官方账单
 
 无需额外服务。价格快照已包含在镜像中，升级后直接使用。
 
