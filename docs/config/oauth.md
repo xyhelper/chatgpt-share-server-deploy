@@ -61,14 +61,24 @@ OAUTH_AUTO_CREATE_USER: true
 
 登录成功后，服务端用最终生效的 `usertoken` 查本地 `chatgpt_user`：
 
-- 已存在则不改动；
+- 已存在且是 OAuth 自动补建用户（`remark` 以 `OAuth 自动创建` 开头）：同步更新 `expireTime`；
+- 已存在但为管理员手工创建的用户：不改动；
 - 不存在则补建一行：`allowModel=all`，额度字段留空（使用全局默认额度），
   `remark` 标记为 `OAuth 自动创建`；
 - `expireTime` 优先取 OAuth 返回的 `expireTime`，未返回或无法解析时按
   `SESSION_MAX_AGE` 计算；
 - `isPlus` 取 OAuth 返回的 `isPlus`。
 
-只补建、不覆盖已有用户；补建失败只记录告警，不影响登录。
+自动补建用户的到期时间会随后续 OAuth 登录同步更新；管理员手工创建的用户以及额度、
+模型白名单、`isPlus` 等字段不会被覆盖。管理员如果把自动补建行的 `remark` 改写到
+不再以 `OAuth 自动创建` 开头，该行后续不再自动同步。补建/同步失败只记录告警，
+不影响登录。
+
+> **提示**
+> 本地已过期但 OAuth 端已续期的自动补建用户，下次 OAuth 登录成功时会自动恢复，
+> 无需手工改库。
+> 如果 `OAUTH_URL` 指向本机 `/auth/oauth`（默认配置），本地过期会先被拦截，
+> 需要在管理后台手动延长到期时间。
 
 > **注意**
 > 如果 `OAUTH_URL` 指向内置 `/auth/oauthfree`（任意 6–50 位字母数字 token 都能登录），
